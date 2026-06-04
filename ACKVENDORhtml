@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AckVendor | Luxury Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #ededed; scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #ffd700; border-radius: 10px; }
+        .navbar {
+            position: sticky; top: 0; background: rgba(10,10,10,0.96); backdrop-filter: blur(12px);
+            border-bottom: 1px solid #222; padding: 14px 32px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; z-index: 100;
+        }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, #ffd700, #ff8c00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo span { font-size: 0.65rem; display: block; color: #666; font-family: 'Inter', sans-serif; }
+        .nav-buttons { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .social-link { background: #1e1e1e; padding: 8px 16px; border-radius: 30px; text-decoration: none; color: #ededed; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; transition: 0.2s; cursor: pointer; }
+        .social-link.telegram:hover { background: #0088cc; }
+        .social-link.discord:hover { background: #5865F2; }
+        .cart-icon { position: relative; cursor: pointer; background: #1e1e1e; padding: 8px 18px; border-radius: 30px; display: flex; align-items: center; gap: 8px; }
+        .cart-count { background: #ff8c00; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; color: #000; }
+        .hero { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #111, #0a0a0a); border-bottom: 1px solid #222; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; } .hero h1 span { color: #ffd700; }
+        .badge { background: #1e1e1e; padding: 6px 16px; border-radius: 30px; font-size: 0.75rem; display: inline-block; margin: 5px; }
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 24px; }
+        .filters-wrapper { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 16px; }
+        .search-box input, .price-filter input { background: #111; border: 1px solid #333; border-radius: 40px; padding: 12px 20px; color: #fff; }
+        .search-box input { width: 260px; }
+        .price-filter { display: flex; gap: 12px; }
+        .price-filter input { width: 120px; }
+        .category-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+        .filter-chip { background: #1e1e1e; border: none; padding: 8px 18px; border-radius: 40px; color: #ccc; font-size: 0.8rem; cursor: pointer; transition: 0.2s; }
+        .filter-chip.active, .filter-chip:hover { background: #ffd700; color: #000; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+        .product-card { background: #111; border: 1px solid #222; border-radius: 20px; overflow: hidden; transition: 0.2s; position: relative; }
+        .product-card:hover { border-color: #ffd700; transform: translateY(-4px); }
+        .product-img { width: 100%; height: 160px; object-fit: contain; background: #fff; padding: 12px; }
+        .product-info { padding: 16px; }
+        .product-category { font-size: 0.65rem; text-transform: uppercase; color: #ffd700; }
+        .product-brand { font-size: 1rem; font-weight: 700; margin: 6px 0; }
+        .product-details { font-size: 0.7rem; color: #aaa; margin-bottom: 8px; }
+        .product-price { font-size: 1.1rem; font-weight: 700; color: #ffd700; margin: 8px 0; }
+        .stock-msg { font-size: 0.7rem; color: #aaa; margin-bottom: 8px; font-style: italic; }
+        .counter-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); padding: 4px 10px; border-radius: 40px; font-size: 0.7rem; color: #ffd700; }
+        .add-to-cart { width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #333; border-radius: 40px; color: #fff; font-weight: 500; cursor: pointer; }
+        .add-to-cart:hover { background: #ffd700; color: #000; }
+        .jersey-section {
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            border: 1px solid #ffd700;
+            border-radius: 32px;
+            padding: 32px 24px;
+            margin: 50px auto 30px;
+            text-align: center;
+            max-width: 800px;
+        }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; overflow-y: auto; }
+        .modal-content { background: #111; max-width: 900px; width: 90%; border-radius: 28px; padding: 28px; border: 1px solid #333; max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .close-modal { font-size: 1.8rem; cursor: pointer; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #222; flex-wrap: wrap; gap: 10px; }
+        .qty-btn { background: #333; border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; transition: 0.2s; }
+        .qty-btn:hover { background: #ffd700; color: #000; }
+        .remove-item { background: #ff3366; border: none; color: #fff; padding: 4px 12px; border-radius: 20px; cursor: pointer; }
+        .cart-total { font-size: 1.2rem; font-weight: bold; margin: 20px 0; color: #ffd700; text-align: right; }
+        .btn-primary { background: #ffd700; color: #000; width: 100%; padding: 14px; border-radius: 40px; font-weight: 600; border: none; cursor: pointer; margin-top: 12px; }
+        .form-row { margin-bottom: 14px; }
+        .form-row input, .form-row select { width: 100%; padding: 12px; background: #1e1e1e; border: 1px solid #333; border-radius: 40px; color: #fff; }
+        .form-row.half { display: inline-block; width: 48%; margin-right: 2%; }
+        .reviews-section { margin: 60px auto; max-width: 1200px; }
+        .reviews-title { text-align: center; font-size: 1.8rem; margin-bottom: 30px; font-family: 'Playfair Display', serif; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .review-card { background: #111; border-radius: 24px; padding: 20px; border: 1px solid #222; transition: 0.2s; }
+        .review-card:hover { border-color: #ffd700; }
+        .review-stars { color: #ffd700; margin-bottom: 12px; }
+        .review-text { color: #ddd; line-height: 1.4; margin-bottom: 12px; }
+        .review-author { color: #ffd700; font-weight: 600; }
+        footer { text-align: center; padding: 30px; border-top: 1px solid #222; margin-top: 40px; color: #666; }
+        .country-search { position: relative; width: 100%; }
+        .country-search input { width: 100%; padding: 12px; background: #1e1e1e; border: 1px solid #333; border-radius: 40px; color: #fff; margin-bottom: 8px; }
+        .country-list { max-height: 200px; overflow-y: auto; border: 1px solid #333; border-radius: 20px; background: #1e1e1e; display: none; position: absolute; z-index: 100; width: 100%; }
+        .country-list div { padding: 8px 12px; cursor: pointer; color: #fff; }
+        .country-list div:hover { background: #ffd700; color: #000; }
+        .admin-stats { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+        .admin-stat-card { background: linear-gradient(135deg, #1a1a1a, #0a0a0a); border: 1px solid #ffd700; border-radius: 20px; padding: 20px; flex: 1; min-width: 150px; text-align: center; }
+        .admin-stat-number { font-size: 2rem; font-weight: 800; color: #ffd700; }
+        .admin-order-card { background: #1e1e1e; border-radius: 16px; padding: 16px; margin-bottom: 12px; border-left: 4px solid #ffd700; }
+        .order-tabs { display: flex; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 12px; }
+        .order-tab { background: none; border: none; color: #ccc; padding: 8px 20px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .order-tab.active { color: #ffd700; border-bottom: 2px solid #ffd700; }
+        .delete-order-btn { background: #ff3366; border: none; color: white; padding: 4px 12px; border-radius: 20px; margin-left: 12px; cursor: pointer; }
+        @media (max-width: 700px) { .filters-wrapper { flex-direction: column; align-items: stretch; } .search-box input, .price-filter input { width: 100%; } .price-filter { justify-content: space-between; } .form-row.half { width: 100%; margin-right: 0; } .admin-stats { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="logo">✦ ACKVENDOR<span>Premium • Worldwide</span></div>
+    <div class="nav-buttons">
+        <div class="social-link" id="accountBtn"><i class="fas fa-user"></i> Account</div>
+        <a href="https://t.me/Ackvendoor" target="_blank" class="social-link telegram"><i class="fab fa-telegram"></i> Telegram</a>
+        <a href="https://discord.gg/Y2MauYBw" target="_blank" class="social-link discord"><i class="fab fa-discord"></i> Discord</a>
+        <div class="social-link admin-btn" id="adminBtn"><i class="fas fa-chart-line"></i> Admin</div>
+        <div class="cart-icon" id="cartIcon"><i class="fas fa-shopping-cart"></i> Cart <span class="cart-count" id="cartCount">0</span></div>
+    </div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div id="accountModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>👤 My Account</h2><span class="close-modal" id="closeAccountBtn">&times;</span></div>
+    <div id="accountLoginView"><div class="form-row"><input type="email" id="loginEmail" placeholder="Email"></div><div class="form-row"><input type="password" id="loginPassword" placeholder="Password"></div><button id="loginBtn" class="btn-primary">Login</button><p style="text-align:center; margin-top:12px;">No account? <span id="showRegisterBtn" style="color:#ffd700; cursor:pointer;">Register here</span></p></div>
+    <div id="accountRegisterView" style="display:none;"><div class="form-row"><input type="text" id="regName" placeholder="Full Name"></div><div class="form-row"><input type="email" id="regEmail" placeholder="Email"></div><div class="form-row"><input type="password" id="regPassword" placeholder="Password"></div><button id="registerBtn" class="btn-primary">Register</button><p style="text-align:center; margin-top:12px;"><span id="showLoginBtn" style="color:#ffd700; cursor:pointer;">← Back to login</span></p></div>
+    <div id="accountLoggedView" style="display:none;"><p>Welcome, <span id="userNameDisplay"></span>!</p><div id="userOrdersList" style="margin:20px 0; max-height:200px; overflow-y:auto;"></div><button id="logoutBtn" class="btn-primary" style="background:#333;">Logout</button></div>
+</div></div>
+
+<!-- ADMIN MODALS -->
+<div id="adminPasswordModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>🔐 Admin Access</h2><span class="close-modal" id="closePasswordBtn">&times;</span></div><input type="password" id="adminPassword" placeholder="Access code" style="width:100%; padding:12px; margin:20px 0;"><button id="verifyAdminBtn" class="btn-primary">Access</button></div></div>
+<div id="adminDashboardModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>📊 Admin Dashboard</h2><span class="close-modal" id="closeDashboardBtn">&times;</span></div>
+    <div class="admin-stats"><div class="admin-stat-card"><div class="admin-stat-number" id="totalOrders">0</div><div>Total Orders</div></div><div class="admin-stat-card"><div class="admin-stat-number" id="totalRevenue">$0</div><div>Revenue</div></div><div class="admin-stat-card"><div class="admin-stat-number" id="pendingOrders">0</div><div>Pending</div></div></div>
+    <div class="order-tabs"><button class="order-tab active" data-tab="pending">Pending / Paid / Shipped</button><button class="order-tab" data-tab="delivered">Delivered</button></div>
+    <div id="adminOrdersList"></div>
+</div></div>
+
+<section class="hero"><h1>🔥 <span>✦ AckVendor Luxury Catalog ✦</span> 🔥</h1><div><span class="badge"><i class="fas fa-shipping-fast"></i> Express</span><span class="badge"><i class="fab fa-telegram"></i> @Ackvendoor</span></div></section>
+
+<div id="catalogPage">
+    <div class="container">
+        <div class="filters-wrapper">
+            <div class="search-box"><input type="text" id="searchInput" placeholder="🔍 Search..."></div>
+            <div class="price-filter"><input type="number" id="minPrice" placeholder="Min $" min="0" step="1"><input type="number" id="maxPrice" placeholder="Max $" min="0" step="1"></div>
+            <div class="category-filters" id="categoryFilters"></div>
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+
+        <div class="jersey-section">
+            <i class="fas fa-tshirt" style="font-size:2.5rem; color:#ffd700;"></i>
+            <h2>⚽ JERSEYS 2026 ⚽</h2>
+            <p>All home jerseys – France, Brazil, Argentina, Portugal, England, Germany, Netherlands, Belgium, Italy, Spain, USA, and many more.</p>
+            <div class="jersey-price">💰 $18 each</div>
+            <div class="minimum-note">⚠️ Minimum order: 5 pieces ⚠️</div>
+            <a href="https://t.me/Svv10x?text=Hello%20I%20would%20like%20to%20order%20some%20jerseys" target="_blank" class="telegram-jersey-btn" style="display:inline-block; background:#0088cc; color:white; padding:14px 32px; border-radius:60px; text-decoration:none; font-weight:700;">DM me on Telegram to order</a>
+        </div>
+
+        <div class="reviews-section">
+            <div class="reviews-title">✨ What our customers say ✨</div>
+            <div class="reviews-grid">
+                <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Pack landed. Preciate it bro! Quality is fire, 100% buying again."</div><div class="review-author">Jowayne H.</div></div>
+                <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Wallahi i fucking love u. First time doing it i can't thank u enough."</div><div class="review-author">Alex K.</div></div>
+                <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Touched down solid 100% buying again. Packaging was good, shipping fast."</div><div class="review-author">Mike B.</div></div>
+                <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Yo ackvendor it came in quality is fire. 100% buying again."</div><div class="review-author">Chris A.</div></div>
+                <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Legit. This bag is not at all fake. Very happy."</div><div class="review-author">Tony A.</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="paymentPage" style="display:none;">
+    <div class="payment-card" style="background:#111; border:1px solid #ffd700; border-radius:32px; padding:40px; max-width:500px; width:90%; margin:40px auto; text-align:center;">
+        <i class="fab fa-telegram" style="font-size:3rem; color:#0088cc;"></i>
+        <h1>📱 Complete Order via Telegram</h1>
+        <div id="orderInfo" class="order-details" style="background:#1e1e1e; border-radius:24px; padding:20px; margin:20px 0; text-align:left;"></div>
+        <div id="telegramLinkContainer"></div>
+        <hr style="border-color:#333; margin:20px 0;">
+        <button id="backToCatalogBtn" class="btn-primary" style="background:#333;">← Back to catalog</button>
+    </div>
+</div>
+
+<footer><i class="fab fa-telegram"></i> @Ackvendoor • Order via Telegram</footer>
+
+<div id="cartModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>🛒 Cart</h2><span class="close-modal" id="closeCartBtn">&times;</span></div><div id="cartItemsList"></div><div class="cart-total" id="cartTotal"></div><button class="btn-primary" id="proceedToCheckoutBtn">Checkout →</button></div></div>
+
+<div id="checkoutModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>📋 Shipping</h2><span class="close-modal" id="closeCheckoutBtn">&times;</span></div>
+    <div class="form-row"><input type="text" id="fullName" placeholder="Full Name *"></div>
+    <div class="form-row"><input type="text" id="address" placeholder="Address *"></div>
+    <div class="form-row"><div class="half"><input type="text" id="city" placeholder="City *"></div><div class="half"><input type="text" id="postalCode" placeholder="Postal Code *"></div></div>
+    <div class="form-row"><div class="country-search"><input type="text" id="countrySearch" placeholder="🔍 Search country..."><div id="countryList" class="country-list"></div></div></div>
+    <div class="form-row"><div class="half"><input type="tel" id="phone" placeholder="Phone *"></div><div class="half"><input type="email" id="email" placeholder="Email *"></div></div>
+    <div class="form-row"><input type="text" id="discordContact" placeholder="Discord/Telegram username *"></div>
+    <div id="orderSummary"></div>
+    <div id="orderTotal" style="text-align:right; font-size:1.2rem; margin:16px 0; color:#ffd700;"></div>
+    <button class="btn-primary" id="generateTelegramBtn">Send order via Telegram →</button>
+</div></div>
+
+<script>
+    // ==================== 63 PRODUITS ====================
+    const productsData = [
+        { id:1, category:"Colognes", brand:"PDM", details:"Layton", price:55, viewers:12, img:"https://parfums-de-marly.com/cdn/shop/files/LAYTON-PERFUME-200-PACK1-1X1_CENTERED_b1c0caab-e449-4e3c-9780-195aad3a1ae5.png?v=1759501470&width=1445" },
+        { id:2, category:"Colognes", brand:"PDM", details:"Pegasus", price:55, viewers:8, img:"https://parfums-de-marly.com/cdn/shop/files/PEGASUS-PERFUME-200-PACK1-1X1_CENTERED_dd195688-b944-4bbf-904c-570a5617422b.png?v=1759501462&width=1445" },
+        { id:3, category:"Colognes", brand:"PDM", details:"Haltane", price:60, viewers:15, img:"https://fimgs.net/mdimg/perfume-thumbs/375x500.70776.jpg" },
+        { id:4, category:"Colognes", brand:"PDM", details:"Greenley", price:55, viewers:7, img:"https://parfums-de-marly.com/cdn/shop/files/GREENLEY-PERFUME-125-PACK1-1X1_CENTERED_11a7cc98-7117-44dd-9963-d896c74970dd.png?v=1759501472" },
+        { id:5, category:"Colognes", brand:"Louis Vuitton", details:"Imagination", price:45, viewers:22, img:"https://fr.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-imagination--LP0219_PM2_Front%20view.jpg" },
+        { id:6, category:"Colognes", brand:"Louis Vuitton", details:"Pacific Chill", price:45, viewers:9, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTx2bnuZ5UJfN4-Ex6RxbukL_g8t60B-i45WA&s" },
+        { id:7, category:"Colognes", brand:"Louis Vuitton", details:"Ombre Nomade", price:50, viewers:14, img:"https://fr.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-ombre-nomade--LP0095_PM2_Front%20view.jpg" },
+        { id:8, category:"Colognes", brand:"Tom Ford", details:"Oud Wood", price:50, viewers:18, img:"https://premiereavenue.fr/cdn/shop/files/Tom-ford-oud-wood-50ml.png?v=1776335451&width=3840" },
+        { id:9, category:"Colognes", brand:"Tom Ford", details:"Lost Cherry", price:50, viewers:11, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8IKZlfvAolzAuOuv2bKtD769IuhOJq8d15Q&s" },
+        { id:10, category:"Colognes", brand:"Tom Ford", details:"Noir Extreme", price:45, viewers:6, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSpir2qWL4ovm1E9TSXpOY7CI4OQO0q1_G-w&s" },
+        { id:11, category:"Colognes", brand:"Baccarat Rouge 540", details:"Extrait", price:40, viewers:25, img:"https://marabika.lt/7543-large_default/baccarat-rouge-540-extrait-barakkat-rouge-540-extrait-100ml.jpg" },
+        { id:12, category:"Colognes", brand:"Dior", details:"Sauvage EDT", price:40, viewers:19, img:"https://www.incenza.com/55994-thickbox_default/sauvage-eau-de-toilette.jpg" },
+        { id:13, category:"Colognes", brand:"Dior", details:"Sauvage EDP", price:45, viewers:21, img:"https://media.sephora.eu/content/dam/digital/pim/published/D/DIOR/421404/10391-media_swatch.jpg?scaleWidth=750&scaleHeight=750&scaleMode=fit" },
+        { id:14, category:"Colognes", brand:"Dior", details:"Sauvage Elixir", price:50, viewers:16, img:"https://media.nocibe.fr/medias/KhFqgB242990-0-ncb-FR.png" },
+        { id:15, category:"Colognes", brand:"Creed", details:"Aventus", price:50, viewers:30, img:"https://cdn.notinoimg.com/social/creed/3508441001114_01/aventus___250625.jpg" },
+        { id:16, category:"Colognes", brand:"Creed", details:"Silver Mountain Water", price:50, viewers:13, img:"https://main.thgimages.com/?url=https://static.thcdn.com/productimg/original/12852950-3435280312654291.jpg" },
+        { id:17, category:"Colognes", brand:"Chanel", details:"Bleu De Chanel", price:50, viewers:27, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiGuXu4Z3i3hwQ5xIVP5fVtUJO4_DjtZMzTQ&s" },
+        { id:18, category:"Colognes", brand:"YSL", details:"Y EDP", price:45, viewers:10, img:"https://www.lookfantastic.fr/images?url=https://static.thcdn.com/productimg/original/11866960-1795232857762592.jpg" },
+        { id:19, category:"Clothing", brand:"EE", details:"Shorts", price:25, viewers:23, img:"https://hypestore.fr/cdn/shop/files/document_c2c23252-965d-456e-83f5-c55a40352c89.jpg" },
+        { id:20, category:"Clothing", brand:"BAPE", details:"Hoodies / Tees", price:60, viewers:34, img:"https://eu.bape.com/cdn/shop/files/001ZPK803003_BLU_A.jpg?v=1735039312&width=1200" },
+        { id:21, category:"Clothing", brand:"Sp5der", details:"Hoodies", price:75, viewers:17, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMEZWrGFV4k-xkAPCZfq8MYM95UURl01mEcQ&s" },
+        { id:22, category:"Clothing", brand:"Essentials", details:"Hoodies / Sets", price:70, viewers:28, img:"https://www.offsneakz.fr/cdn/shop/files/hoodie-fear-of-god-essentials-fleece-light-heather-gray.webp" },
+        { id:23, category:"Clothing", brand:"Trapstar", details:"Tracksuits", price:85, viewers:20, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgDa63gydDRonXk-YqYm2XYec5j130PLzTJQ&s" },
+        { id:24, category:"Clothing", brand:"Denim Tears", details:"Limited drops", price:60, viewers:5, img:"https://cdn-images.farfetch-contents.com/22/46/85/97/22468597_52374441_600.jpg" },
+        { id:25, category:"Watches", brand:"Rolex", details:"Submariner / Datejust", price:150, viewers:42, img:"https://helvecy.com/fr/3558-large_default/rolex-datejust-41-116334-2.jpg" },
+        { id:26, category:"Watches", brand:"AP Royal Oak", details:"Octagon", price:180, viewers:38, img:"https://francinejoaillerie.com/wp-content/uploads/2025/05/Audemars_Piguet_Royal_Oak_15510ST_50e_Anniversaire_Neuve_2022.jpg" },
+        { id:27, category:"Watches", brand:"Patek Philippe", details:"Top tier", price:200, viewers:45, img:"https://www.lmhorlogerie.fr/cdn/shop/files/Nautilus5726_e0942d8b-b167-4efe-b884-562f180af95a.jpg?v=1685576775" },
+        { id:28, category:"Tech", brand:"AirPods", details:"Gen 2,3,Pro", price:45, viewers:56, img:"https://static.fnac-static.com/multimedia/Images/FR/MDM/75/38/f9/16332917/1540-1/tsp20260416144211/Apple-Airpods-Pro-Blanc-avec-boitier-de-charge-Reconditionne-Grade-A-Reborn.jpg" },
+        { id:29, category:"Tech", brand:"Meta Glasses", details:"Smart frames", price:120, viewers:19, img:"https://images2.ray-ban.com//cdn-record-files-pi/27963482-2559-481b-a65d-b2ea00e10b96/e87e1bc5-cc5c-417b-a3dc-b2ea00e10e5c/0RW4012__601S1Z__P21__shad__qt.png" },
+        { id:30, category:"Tech", brand:"Smart Watches", details:"All styles", price:80, viewers:31, img:"https://m.media-amazon.com/images/I/71JPViO29PL._AC_UF1000,1000_QL80_.jpg" },
+        { id:31, category:"Tech", brand:"JBL Speakers", details:"Portable", price:70, viewers:24, img:"https://m.media-amazon.com/images/I/715CeFp-7NL._AC_UF1000,1000_QL80_.jpg" },
+        { id:32, category:"Tech", brand:"Beats Headphones", details:"High quality", price:120, viewers:29, img:"https://www.beatsbydre.com/content/dam/beats/web/product/headphones/studiopro-wireless/pdp/product-carousel/black/alt/black-01-studiopro.jpg" },
+        { id:33, category:"Tech", brand:"iPhones", details:"Latest models", price:500, viewers:67, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiN2GmumhxgPX6A3_uQbwoCwuF5IBaQoeeYw&s" },
+        { id:34, category:"Tech", brand:"Gaming Consoles", details:"PS5/Xbox", price:500, viewers:52, img:"https://images.rtl.fr/~c/770v513/rtl/www/1220930-la-ps5-et-la-xbox-series-x-se-disputeront-une-place-sous-les-sapins-en-fin-d-annee-2020.jpg" },
+        { id:35, category:"Footwear", brand:"Jordan 4", details:"Premium black", price:120, viewers:48, img:"https://cdn-images.farfetch-contents.com/18/57/94/80/18579480_44405107_600.jpg" },
+        { id:36, category:"Footwear", brand:"Nike Dunk Low", details:"Clean leather", price:90, viewers:33, img:"https://cdn2.basket4ballers.com/226599-thickbox_default/nike-dunk-low-lx-brown-ostrich-fj2260-001.jpg" },
+        { id:37, category:"Footwear", brand:"Travis Scott", details:"Reverse swoosh", price:150, viewers:61, img:"https://www.arstoreclub.com/cdn/shop/files/AJ581_5549c8f0-ddea-4b3e-93a1-7fbd7c57c262.jpg?v=1705319836" },
+        { id:38, category:"Footwear", brand:"Balenciaga", details:"Chunky oversized", price:200, viewers:27, img:"https://cdn-images.farfetch-contents.com/13/40/79/41/13407941_54383264_1000.jpg" },
+        { id:39, category:"Footwear", brand:"Dior B22/B30", details:"Luxury runner", price:180, viewers:22, img:"https://dimension-stores.com/cdn/shop/files/dior-b30-triple-black-1-686cf83b47519.jpg?v=1751971901&width=2048" },
+        { id:40, category:"Footwear", brand:"Yeezy Slides", details:"Minimalist", price:50, viewers:44, img:"https://goatem.fr/2010-large_default/adidas-yeezy-slide-dark-onyx.jpg" },
+        { id:41, category:"Footwear", brand:"Dior Slides", details:"Embroidered", price:120, viewers:16, img:"https://www.theluxurypop.com/cdn/shop/files/Photoroom_20260128_161241.jpg?v=1770181129&width=2048" },
+        { id:42, category:"Footwear", brand:"Nike Slides", details:"Athletic fit", price:25, viewers:37, img:"https://www.cdiscount.com/pdt2/8/2/1/1/700x700/mp55164821/rw/sandales-nike-victori-one-slide.jpg" },
+        { id:43, category:"Alo", brand:"ALO", details:"Leggings + sports bra", price:80, viewers:26, img:"https://luxelivingfashions.com/cdn/shop/files/IMG_8202.png?v=1756861834" },
+        { id:44, category:"Alo", brand:"ALO", details:"Hoodies / Sweatshirts", price:70, viewers:18, img:"https://www.mytheresa.com/image/1094/1238/100/ab/P01068024.jpg" },
+        { id:45, category:"Alo", brand:"ALO", details:"T-Shirts / Tank Tops", price:35, viewers:31, img:"https://images.stockx.com/images/Alo-Yoga-Womens-Aspire-Cotton-Blend-Jersey-Crop-Top-Crystal-Clear-Blue-White.jpg" },
+        { id:46, category:"Alo", brand:"ALO", details:"Shorts", price:45, viewers:22, img:"https://images.stockx.com/images/Alo-Yoga-Alumni-Shorts-Black.jpg" },
+        { id:47, category:"Alo", brand:"ALO", details:"Joggers / Sweatpants", price:60, viewers:14, img:"https://5thave-img-cdn.beyondstyle.us/pf/8ccef1d5-9cd7-37fc-95dd-b3820e2a2182.jpg" },
+        { id:48, category:"Alo", brand:"ALO", details:"Sneakers", price:100, viewers:19, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFi_lrNagcHTMmqFQfluWrJl9POkpE2owOLQ&s" },
+        { id:49, category:"Alo", brand:"ALO", details:"Slides", price:45, viewers:28, img:"https://www.steepandcheap.com/images/items/large/AYG/AYG009M/BLA.jpg" },
+        { id:50, category:"Alo", brand:"ALO", details:"Caps / Hats", price:30, viewers:34, img:"https://www.aloyoga.com/cdn/shop/products/W7112R_0101_b1_a1_930x.jpg" },
+        { id:51, category:"Alo", brand:"ALO", details:"Socks", price:20, viewers:41, img:"https://jlood.com/cdn/shop/files/alo-yoga-unisex-half-crew-throwback-sock-whtblu-white-blue-s-accessories-jlood-484.jpg" },
+        { id:52, category:"Alo", brand:"ALO", details:"Gym Bags", price:60, viewers:12, img:"https://editorialist.com/web/2021/5/014/244/870/14244870~blacksilver_0.jpg" },
+        { id:53, category:"Accessories", brand:"Louis Vuitton", details:"Iconic bag", price:180, viewers:36, img:"https://ca.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-speedy-30-soft-celebration--M28379_PM1_Back%20view.jpg" },
+        { id:54, category:"Accessories", brand:"Dior Bags", details:"Luxury bag", price:200, viewers:29, img:"https://les-malletiers.s3.eu-west-3.amazonaws.com/media/cache/product_large/image/b1/3e/106diortote-book-bleub.jpg" },
+        { id:55, category:"Accessories", brand:"Goyard Tote", details:"Hand-painted", price:150, viewers:21, img:"https://media.resee.com/media/cache/app_shop_product_zoom_hd/68/02/a1ebd34354f7cb9c05640a958895.jpg" },
+        { id:56, category:"Accessories", brand:"Prada Bags", details:"Nylon design", price:180, viewers:17, img:"https://www.prada.com/content/dam/pradabkg_products/1/1BA/1BA274/NZVF0002/1BA274_NZV_F0002_V_EOO_SLF.jpg" },
+        { id:57, category:"Accessories", brand:"New Era Fitted", details:"Classic styles", price:30, viewers:43, img:"https://www.topperzstore.fr/media/09/48/8f/1721571666/248412-new_era_new_york_yankees_icon_59fifty_fitted_cap_1.jpg" },
+        { id:58, category:"Accessories", brand:"Chrome Hearts", details:"Silver", price:80, viewers:15, img:"https://cdn-images.farfetch-contents.com/31/05/96/48/31059648_60120626_600.jpg" },
+        { id:59, category:"Accessories", brand:"Amiri Caps", details:"Trucker style", price:70, viewers:24, img:"https://cdn-images.farfetch-contents.com/24/14/65/35/24146535_54204994_600.jpg" },
+        { id:60, category:"Accessories", brand:"BAPE Hats", details:"Camo print", price:60, viewers:32, img:"https://eu.bape.com/cdn/shop/files/001CPM301004_NVY_A.jpg" },
+        { id:61, category:"Accessories", brand:"Nike Socks", details:"Dri-FIT", price:10, viewers:58, img:"https://static.ftshp.digital/img/p/7/5/7/6/5/1/757651-full_product.jpg" },
+        { id:62, category:"Accessories", brand:"Essentials socks", details:"Knit branding", price:20, viewers:39, img:"https://m.media-amazon.com/images/I/71w8VeSk--L._AC_UY1100_.jpg" },
+        { id:63, category:"Accessories", brand:"BAPE Socks", details:"Knit branding", price:20, viewers:27, img:"https://eu.bape.com/cdn/shop/files/001SOL231901_WHT_A.jpg" }
+    ];
+
+    let products = productsData.map(p => ({ ...p, viewers: p.viewers }));
+    let cart = JSON.parse(localStorage.getItem("ackvendor_cart") || "[]");
+    let currentCat = "all", searchTerm = "", minPrice = "", maxPrice = "", currentOrderData = null;
+    let users = JSON.parse(localStorage.getItem("ackvendor_users") || "[]");
+    let currentUser = JSON.parse(localStorage.getItem("ackvendor_currentUser") || "null");
+    let orders = JSON.parse(localStorage.getItem("ackvendor_orders") || "[]");
+    const ADMIN_PASSWORD = "Akinola442";
+    const WEBHOOK_INCOMING = "https://discord.com/api/webhooks/1511822053446127616/9JCgGMiUF1uaRUerCB_HBkzKsbfNJrptdPlmLaj9z0SyMhlaNSFy73wLrUuPJL3UO4s8";
+    const TELEGRAM_BOT_TOKEN = "8968872828:AAHxYw_LFHlVLVOvxRKRrwpBd7DUM6D6Odg";
+    const YOUR_TELEGRAM_ID = "8643114737";
+
+    function updateViewers() {
+        products.forEach(p => {
+            p.viewers = Math.floor(Math.random() * (48 - 3 + 1) + 3);
+        });
+        renderProducts();
+    }
+    setInterval(updateViewers, 90000);
+
+    function sanitizeInput(str) {
+        if (!str) return "";
+        return str.replace(/[<>]/g, '').trim();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function sendTelegramMessage(msg) {
+        fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({ chat_id:YOUR_TELEGRAM_ID, text:msg, parse_mode:"HTML" })
+        }).catch(console.error);
+    }
+
+    function renderFilters() {
+        let cats = ["all", ...new Set(products.map(p => p.category))];
+        document.getElementById("categoryFilters").innerHTML = cats.map(cat => `<button class="filter-chip ${currentCat === cat ? 'active' : ''}" data-cat="${cat}">${cat === "all" ? "ALL" : cat}</button>`).join('');
+        document.querySelectorAll(".filter-chip").forEach(btn => btn.addEventListener("click", () => { currentCat = btn.dataset.cat; renderFilters(); renderProducts(); }));
+    }
+
+    function renderProducts() {
+        let filtered = products.filter(p => {
+            if (currentCat !== "all" && p.category !== currentCat) return false;
+            if (searchTerm && !p.brand.toLowerCase().includes(searchTerm) && !p.details.toLowerCase().includes(searchTerm)) return false;
+            if (minPrice !== "" && p.price < parseFloat(minPrice)) return false;
+            if (maxPrice !== "" && p.price > parseFloat(maxPrice)) return false;
+            return true;
+        });
+        const grid = document.getElementById("productsGrid");
+        if (filtered.length === 0) { grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:60px;">✨ No products found ✨</div>'; return; }
+        grid.innerHTML = filtered.map(p => `<div class="product-card"><div class="counter-badge">🔥 ${p.viewers} watching</div><img class="product-img" src="${p.img}" onerror="this.src='https://placehold.co/400x400/white/333?text=${p.brand}'"><div class="product-info"><div class="product-category">${p.category}</div><div class="product-brand">${p.brand}</div><div class="product-details">${p.details}</div><div class="product-price">$${p.price}</div><div class="stock-msg">📦 See stock with us</div><button class="add-to-cart" data-id="${p.id}">Add to Cart</button></div></div>`).join('');
+        document.querySelectorAll('.add-to-cart').forEach(btn => btn.addEventListener('click', () => addToCart(parseInt(btn.dataset.id))));
+    }
+
+    function addToCart(id) {
+        let p = products.find(p => p.id === id);
+        if (!p) return;
+        let existing = cart.find(i => i.id === id);
+        if (existing) existing.quantity++;
+        else cart.push({ ...p, quantity: 1 });
+        localStorage.setItem("ackvendor_cart", JSON.stringify(cart));
+        updateUI();
+        showToast(`${p.brand} added to cart`);
+    }
+
+    function updateUI() {
+        document.getElementById('cartCount').innerText = cart.reduce((s,i) => s + i.quantity, 0);
+        renderCart();
+    }
+
+    function renderCart() {
+        let c = document.getElementById('cartItemsList');
+        if (!c) return;
+        if (cart.length === 0) { c.innerHTML = '<p style="text-align:center;">Cart empty</p>'; document.getElementById('cartTotal').innerHTML = ''; return; }
+        let html = '', total = 0;
+        cart.forEach((item, idx) => {
+            let t = item.price * item.quantity;
+            total += t;
+            html += `<div class="cart-item"><div><strong>${escapeHtml(item.brand)}</strong> x${item.quantity}</div><div><button class="qty-btn" data-idx="${idx}" data-change="-1">-</button> <button class="qty-btn" data-idx="${idx}" data-change="1">+</button> <button class="remove-item" data-idx="${idx}">X</button></div><div>$${t}</div></div>`;
+        });
+        c.innerHTML = html;
+        document.getElementById('cartTotal').innerHTML = `Total: $${total}`;
+        document.querySelectorAll('.qty-btn').forEach(btn => btn.addEventListener('click', () => {
+            let idx = parseInt(btn.dataset.idx), chg = parseInt(btn.dataset.change);
+            let newQty = cart[idx].quantity + chg;
+            if (newQty <= 0) {
+                cart.splice(idx,1);
+            } else {
+                cart[idx].quantity = newQty;
+            }
+            localStorage.setItem("ackvendor_cart", JSON.stringify(cart));
+            updateUI();
+        }));
+        document.querySelectorAll('.remove-item').forEach(btn => btn.addEventListener('click', () => {
+            cart.splice(parseInt(btn.dataset.idx),1);
+            localStorage.setItem("ackvendor_cart", JSON.stringify(cart));
+            updateUI();
+        }));
+    }
+
+    function showToast(m) {
+        let t = document.createElement('div');
+        t.innerText = m;
+        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#ffd700;color:#000;padding:10px 20px;border-radius:40px;z-index:2000';
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2000);
+    }
+
+    function getTotal() { return cart.reduce((s,i) => s + i.price * i.quantity, 0); }
+
+    function showTelegramPage(orderData) {
+        currentOrderData = orderData;
+        document.getElementById("catalogPage").style.display = "none";
+        document.getElementById("paymentPage").style.display = "block";
+        document.getElementById("orderInfo").innerHTML = `<strong>👤 ${escapeHtml(orderData.fullName)}</strong><br>📍 ${escapeHtml(orderData.address)}, ${escapeHtml(orderData.city)}, ${escapeHtml(orderData.postalCode)}, ${escapeHtml(orderData.country)}<br>📞 ${escapeHtml(orderData.phone)} | ✉️ ${escapeHtml(orderData.email)}<br>🆔 Discord/Telegram: ${escapeHtml(orderData.discordContact)}<br><strong style="display:block; margin-top:12px;">💰 Total: $${orderData.total}</strong>`;
+        let itemsList = orderData.cart.map(i => `• ${i.brand} ${i.details} — x${i.quantity} → $${i.price * i.quantity}`).join("%0A");
+        let customerInfo = `👤 *Name:* ${orderData.fullName}%0A📍 *Address:* ${orderData.address}, ${orderData.city}, ${orderData.postalCode}, ${orderData.country}%0A📞 *Phone:* ${orderData.phone}%0A✉️ *Email:* ${orderData.email}%0A🆔 *Contact:* ${orderData.discordContact}`;
+        let message = `🛍️ *NEW ORDER* 🛍️%0A%0A${customerInfo}%0A%0A📦 *ITEMS:*%0A${itemsList}%0A%0A💰 *TOTAL:* $${orderData.total}%0A%0A✅ Ready to proceed with payment.`;
+        let telegramUrl = `https://t.me/Ackvendoor?text=${message}`;
+        document.getElementById("telegramLinkContainer").innerHTML = `<a href="${telegramUrl}" target="_blank" class="telegram-order-btn" style="display:inline-block; background:#0088cc; color:white; padding:14px 24px; border-radius:60px; text-decoration:none; font-weight:600; margin:16px 0;">Send order via Telegram</a>`;
+    }
+
+    function generateTelegramLink() {
+        let fn = sanitizeInput(document.getElementById("fullName").value.trim());
+        let ad = sanitizeInput(document.getElementById("address").value.trim());
+        let ci = sanitizeInput(document.getElementById("city").value.trim());
+        let pc = sanitizeInput(document.getElementById("postalCode").value.trim());
+        let co = document.getElementById("country").value || document.getElementById("countrySearch").value.trim();
+        let ph = sanitizeInput(document.getElementById("phone").value.trim());
+        let em = sanitizeInput(document.getElementById("email").value.trim());
+        let dc = sanitizeInput(document.getElementById("discordContact").value.trim());
+        
+        if (!fn || !ad || !ci || !pc || !co || !ph || !em || !dc) { alert("Fill all fields"); return; }
+        if (!em.includes('@') || !em.includes('.')) { alert("Enter a valid email address"); return; }
+        if (ph.length < 8) { alert("Enter a valid phone number"); return; }
+        
+        let total = getTotal();
+        let order = { id: Date.now(), fullName:fn, address:ad, city:ci, postalCode:pc, country:co, phone:ph, email:em, discordContact:dc, cart:[...cart], total, date:new Date().toISOString(), userId: currentUser ? currentUser.id : null, status: "Pending" };
+        orders.push(order);
+        localStorage.setItem("ackvendor_orders", JSON.stringify(orders));
+        
+        let itemsList = order.cart.map(i => `• ${i.brand} ${i.details} x${i.quantity} → $${i.price*i.quantity}`).join("\n");
+        fetch(WEBHOOK_INCOMING, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ embeds:[{ title:"🛍️ NEW ORDER", color:0xFFD700, fields:[{ name:"👤 CUSTOMER", value:`Name: ${fn}\nContact: ${dc}\nEmail: ${em}\nPhone: ${ph}`, inline:false }, { name:"📍 SHIPPING", value:`${ad}, ${ci}, ${co}`, inline:false }, { name:"📦 ITEMS", value:itemsList, inline:false }, { name:"💰 TOTAL", value:`$${total}`, inline:true }] }] }) }).catch(console.error);
+        let botMessage = `<b>🛍️ NEW ORDER</b>\n\n<b>Customer:</b> ${fn}\n<b>Contact:</b> ${dc}\n<b>Email:</b> ${em}\n<b>Phone:</b> ${ph}\n<b>Address:</b> ${ad}, ${ci}, ${co}\n\n<b>Items:</b>\n${order.cart.map(i => `• ${i.brand} ${i.details} — x${i.quantity} → $${i.price*i.quantity}`).join("\n")}\n\n<b>Total:</b> $${total}`;
+        sendTelegramMessage(botMessage);
+        document.getElementById("checkoutModal").style.display = "none";
+        showTelegramPage(order);
+        cart = [];
+        localStorage.setItem("ackvendor_cart", JSON.stringify(cart));
+        updateUI();
+        renderProducts();
+    }
+
+    let currentOrdersTab = "pending";
+
+    function refreshAdminOrders() {
+        let filteredOrders = currentOrdersTab === "pending" ? orders.filter(o => o.status !== "Delivered") : orders.filter(o => o.status === "Delivered");
+        document.getElementById("adminOrdersList").innerHTML = filteredOrders.map(o => `
+            <div class="admin-order-card">
+                <div><strong>${escapeHtml(o.fullName)}</strong> - $${o.total} - ${new Date(o.date).toLocaleString()}</div>
+                <div>📦 Status: <select class="order-status" data-id="${o.id}">
+                    <option ${o.status==="Pending"?"selected":""}>Pending</option>
+                    <option ${o.status==="Paid"?"selected":""}>Paid</option>
+                    <option ${o.status==="Shipped"?"selected":""}>Shipped</option>
+                    <option ${o.status==="Delivered"?"selected":""}>Delivered</option>
+                </select> <button class="delete-order-btn" data-id="${o.id}">Delete</button></div>
+                <div style="font-size:0.75rem; color:#aaa;">📧 ${escapeHtml(o.email)} | 📞 ${escapeHtml(o.phone)} | 🆔 ${escapeHtml(o.discordContact)}<br>📍 ${escapeHtml(o.address)}, ${escapeHtml(o.city)}, ${escapeHtml(o.postalCode)}, ${escapeHtml(o.country)}<br>📦 ${o.cart.map(i => `${i.brand} x${i.quantity}`).join(", ")}</div>
+            </div>
+        `).join('');
+        document.querySelectorAll(".order-status").forEach(sel => {
+            sel.addEventListener("change", (e) => {
+                let order = orders.find(o => o.id == sel.dataset.id);
+                if(order) { order.status = sel.value; localStorage.setItem("ackvendor_orders", JSON.stringify(orders)); refreshAdminOrders(); refreshAdminStats(); }
+            });
+        });
+        document.querySelectorAll(".delete-order-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                orders = orders.filter(o => o.id != btn.dataset.id);
+                localStorage.setItem("ackvendor_orders", JSON.stringify(orders));
+                refreshAdminOrders();
+                refreshAdminStats();
+            });
+        });
+    }
+
+    function refreshAdminStats() {
+        document.getElementById("totalOrders").innerText = orders.length;
+        document.getElementById("totalRevenue").innerText = `$${orders.reduce((s,o) => s + o.total, 0).toFixed(2)}`;
+        document.getElementById("pendingOrders").innerText = orders.filter(o => o.status !== "Delivered").length;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => { searchTerm = e.target.value.toLowerCase(); renderProducts(); });
+    document.getElementById('minPrice').addEventListener('input', e => { minPrice = e.target.value; renderProducts(); });
+    document.getElementById('maxPrice').addEventListener('input', e => { maxPrice = e.target.value; renderProducts(); });
+    document.getElementById('cartIcon').onclick = () => { renderCart(); document.getElementById('cartModal').style.display = 'flex'; };
+    document.getElementById('closeCartBtn').onclick = () => document.getElementById('cartModal').style.display = 'none';
+    document.getElementById('closeCheckoutBtn').onclick = () => document.getElementById('checkoutModal').style.display = 'none';
+    document.getElementById('proceedToCheckoutBtn').onclick = () => { if(cart.length===0) alert("Cart empty"); else { document.getElementById('cartModal').style.display = 'none'; document.getElementById('checkoutModal').style.display = 'flex'; document.getElementById('orderTotal').innerHTML = `Total: $${getTotal()}`; } };
+    document.getElementById('generateTelegramBtn').onclick = generateTelegramLink;
+    document.getElementById('backToCatalogBtn').addEventListener("click", () => { document.getElementById("paymentPage").style.display = "none"; document.getElementById("catalogPage").style.display = "block"; });
+
+    function updateAccountUI() {
+        if (currentUser) {
+            document.getElementById("accountLoginView").style.display = "none";
+            document.getElementById("accountRegisterView").style.display = "none";
+            document.getElementById("accountLoggedView").style.display = "block";
+            document.getElementById("userNameDisplay").innerText = escapeHtml(currentUser.name);
+            let userOrders = orders.filter(o => o.userId === currentUser.id);
+            document.getElementById("userOrdersList").innerHTML = userOrders.length ? userOrders.map(o => `<div>${new Date(o.date).toLocaleString()} - $${o.total} - ${o.status}</div>`).join('') : "<div>No orders yet</div>";
+        } else {
+            document.getElementById("accountLoginView").style.display = "block";
+            document.getElementById("accountRegisterView").style.display = "none";
+            document.getElementById("accountLoggedView").style.display = "none";
+        }
+    }
+    document.getElementById("accountBtn").onclick = () => { updateAccountUI(); document.getElementById("accountModal").style.display = "flex"; };
+    document.getElementById("closeAccountBtn").onclick = () => document.getElementById("accountModal").style.display = "none";
+    document.getElementById("showRegisterBtn").onclick = () => { document.getElementById("accountLoginView").style.display = "none"; document.getElementById("accountRegisterView").style.display = "block"; };
+    document.getElementById("showLoginBtn").onclick = () => { document.getElementById("accountLoginView").style.display = "block"; document.getElementById("accountRegisterView").style.display = "none"; };
+    document.getElementById("registerBtn").onclick = () => {
+        let name = sanitizeInput(document.getElementById("regName").value.trim());
+        let email = sanitizeInput(document.getElementById("regEmail").value.trim());
+        let pwd = document.getElementById("regPassword").value.trim();
+        if (!name || !email || !pwd) { alert("Fill all fields"); return; }
+        if (!email.includes('@') || !email.includes('.')) { alert("Enter a valid email address"); return; }
+        if (pwd.length < 4) { alert("Password must be at least 4 characters"); return; }
+        if (users.find(u => u.email === email)) { alert("Email already exists"); return; }
+        let newUser = { id: Date.now(), name, email, password: pwd };
+        users.push(newUser);
+        localStorage.setItem("ackvendor_users", JSON.stringify(users));
+        currentUser = newUser;
+        localStorage.setItem("ackvendor_currentUser", JSON.stringify(currentUser));
+        updateAccountUI();
+        alert("Registration successful");
+        document.getElementById("accountModal").style.display = "none";
+    };
+    document.getElementById("loginBtn").onclick = () => {
+        let email = sanitizeInput(document.getElementById("loginEmail").value.trim());
+        let pwd = document.getElementById("loginPassword").value.trim();
+        let user = users.find(u => u.email === email && u.password === pwd);
+        if (!user) { alert("Invalid credentials"); return; }
+        currentUser = user;
+        localStorage.setItem("ackvendor_currentUser", JSON.stringify(currentUser));
+        updateAccountUI();
+        alert("Login successful");
+        document.getElementById("accountModal").style.display = "none";
+    };
+    document.getElementById("logoutBtn").onclick = () => { currentUser = null; localStorage.removeItem("ackvendor_currentUser"); updateAccountUI(); alert("Logged out"); document.getElementById("accountModal").style.display = "none"; };
+
+    document.getElementById("adminBtn").onclick = () => document.getElementById("adminPasswordModal").style.display = "flex";
+    document.getElementById("closePasswordBtn").onclick = () => document.getElementById("adminPasswordModal").style.display = "none";
+    document.getElementById("closeDashboardBtn").onclick = () => document.getElementById("adminDashboardModal").style.display = "none";
+    document.getElementById("verifyAdminBtn").onclick = () => {
+        if (document.getElementById("adminPassword").value === ADMIN_PASSWORD) {
+            document.getElementById("adminPasswordModal").style.display = "none";
+            refreshAdminStats();
+            refreshAdminOrders();
+            document.getElementById("adminDashboardModal").style.display = "flex";
+        } else alert("Invalid code");
+    };
+    document.querySelectorAll(".order-tab").forEach(tab => tab.addEventListener("click", () => {
+        document.querySelectorAll(".order-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentOrdersTab = tab.dataset.tab;
+        refreshAdminOrders();
+    }));
+
+    const allCountries = ["France","USA","UK","Germany","Italy","Spain","Canada","Australia","Japan","China","Brazil","Argentina","Mexico","Netherlands","Belgium","Switzerland","Sweden","Norway","Denmark","Finland","Poland","Portugal","Greece","Turkey","India","South Africa","Nigeria","Egypt","Morocco","UAE","Saudi Arabia","Qatar","Kuwait","Bahrain","Oman","Jordan","Lebanon","Israel","Russia","Ukraine","Romania","Hungary","Czech Republic","Slovakia","Slovenia","Croatia","Serbia","Bulgaria","Albania","Bosnia","Kosovo","Montenegro","North Macedonia","Estonia","Latvia","Lithuania","Iceland","Ireland","Luxembourg","Monaco","Andorra","Malta","Cyprus","Singapore","Malaysia","Indonesia","Philippines","Vietnam","Thailand","South Korea","Taiwan","Hong Kong","Macau","New Zealand","Fiji","Papua New Guinea","Chile","Peru","Colombia","Venezuela","Ecuador","Bolivia","Paraguay","Uruguay","Guyana","Suriname","French Guiana"];
+    function setupCountrySearch() {
+        let searchInput = document.getElementById("countrySearch");
+        let listDiv = document.getElementById("countryList");
+        let hiddenSelect = document.createElement("input"); hiddenSelect.type = "hidden"; hiddenSelect.id = "country";
+        document.getElementById("checkoutModal").querySelector(".modal-content").appendChild(hiddenSelect);
+        function showCountries(filter="") {
+            let filtered = allCountries.filter(c => c.toLowerCase().includes(filter.toLowerCase()));
+            listDiv.innerHTML = filtered.map(c => `<div onclick="selectCountry('${c}')">${c}</div>`).join("");
+            listDiv.style.display = filtered.length ? "block" : "none";
+        }
+        window.selectCountry = function(c) { searchInput.value = c; hiddenSelect.value = c; listDiv.style.display = "none"; };
+        searchInput.addEventListener("input", () => showCountries(searchInput.value));
+        searchInput.addEventListener("focus", () => showCountries(searchInput.value));
+        document.addEventListener("click", (e) => { if(!searchInput.contains(e.target) && !listDiv.contains(e.target)) listDiv.style.display = "none"; });
+        showCountries();
+    }
+    setupCountrySearch();
+    renderFilters();
+    renderProducts();
+</script>
+</body>
+</html>
